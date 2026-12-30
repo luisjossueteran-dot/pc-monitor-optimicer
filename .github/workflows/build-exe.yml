@@ -1,0 +1,35 @@
+name: Compilar ejecutable de Windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: python -m pip install -r requirements.txt
+
+      - name: Compilar ejecutable portátil
+        run: python -m PyInstaller --onefile --noconsole --name PC-Monitor-Optimizer main.py
+
+      - name: Subir ejecutable como artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PC-Monitor-Optimizer-Windows
+          path: dist/PC-Monitor-Optimizer.exe
+          if-no-files-found: error
+          retention-days: 30
